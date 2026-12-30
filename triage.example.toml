@@ -1,0 +1,47 @@
+# Example configuration for pcap-triage-cli
+# Usage: pcap-triage analyze capture.pcap --config triage.example.toml
+
+[dns]
+entropy_threshold = 3.5
+min_subdomain_len = 18
+min_suspicious_queries = 3
+nxdomain_min_count = 5
+nxdomain_ratio_threshold = 0.5
+
+[beaconing]
+min_connections = 5
+min_interval_sec = 2.0
+max_cv = 0.20
+
+[http]
+suspicious_user_agents = [
+    "curl/",
+    "wget/",
+    "python-requests",
+    "python-urllib",
+    "go-http-client",
+    "powershell",
+    "sqlmap",
+    "nikto",
+    "nmap",
+    "masscan",
+    "cobaltstrike",
+    "metasploit",
+]
+
+[allowlist]
+# Domains (exact match or parent suffix) excluded from DNS/HTTP findings
+domains = [
+    "googleapis.com",
+    "microsoft.com",
+    "windowsupdate.com",
+]
+# Specific IPs excluded from beaconing / port-mismatch findings
+ips = [
+    "1.1.1.1",
+    "8.8.8.8",
+]
+# CIDR ranges excluded from beaconing / port-mismatch findings
+cidrs = [
+    "127.0.0.0/8",
+]

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tshark
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Lint with ruff
+        run: uv run ruff check src tests scripts
+
+      - name: Run unit and integration tests
+        run: uv run pytest -v
+
+      - name: Smoke test CLI on demo PCAP
+        run: |
+          uv run python scripts/generate_demo_pcap.py
+          uv run pcap-triage analyze samples/demo.pcap \
+            --defang \
+            --json-out reports/ci_report.json \
+            --md-out reports/ci_report.md
+          test -s reports/ci_report.json
+          test -s reports/ci_report.md
