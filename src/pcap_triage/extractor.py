@@ -95,7 +95,7 @@ def _run_tshark(
         tshark_bin,
         "-n",
         "-r",
-        str(pcap_path),
+        "-",
         "-T",
         "fields",
         "-E",
@@ -108,7 +108,10 @@ def _run_tshark(
     for field in fields:
         cmd.extend(["-e", field])
 
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    # Stream PCAP via stdin so OS-level AppArmor profiles on tshark (e.g. Ubuntu 24.04)
+    # do not block reading files from arbitrary workspace paths.
+    with pcap_path.open("rb") as pcap_fh:
+        return subprocess.run(cmd, stdin=pcap_fh, capture_output=True, text=True, check=False)
 
 
 def extract_pcap(pcap_path: str | Path, tshark_bin: str | None = None) -> ExtractedData:
